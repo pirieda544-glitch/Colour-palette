@@ -1,0 +1,118 @@
+<html>
+    <head>
+        <style>
+           .palet-alanı{
+            display: grid;
+            grid-template-columns: repeat(6,1fr);
+            gap:2px;
+            width:140px;
+            height:200px;
+            background-color:white;
+      
+
+ } 
+
+    .renk{
+        background: red;
+        border:1px solid black;
+        aspect-ratio: 1;
+        width:20px;
+        height: 20px;
+        gap:2px;
+    }
+    .renk-yazısı{
+        border:1px solid black;
+        display:inline-flex;
+        align-items: center;
+        gap:2px;
+    }
+    .secili{
+        border: 2px dotted black; 
+    }
+           
+        </style>
+    </head>
+    <body>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <div id="renk-paleti" class="palet-alanı">
+        </div>
+        <div class="renk-yazısı">
+            <label>Renk:</label>
+            <input type="text" id="renkKodu" readonly> 
+        </div>
+        <svg width="500" height="300">
+            <rect id="dikdörtgen" width="200" height="150" fill="gray"/>
+        <circle id="daire" cx="330" cy="125" r="75" fill="gray" height="100"/>
+        </svg>
+        
+    </body>
+    <script>
+          let renkler;
+        if(localStorage.getItem("renkler")) {
+            renkler = JSON.parse(localStorage.getItem("renkler"));
+            paletiOlustur(renkler);
+        }else{
+            fetch("renkler.json")
+            .then(res => res.json())
+            .then(function(veri){
+            {
+                localStorage.setItem("renkler", JSON.stringify(veri));
+                paletiOlustur(veri);
+
+            }
+        });
+        
+            
+
+        const palet = document.getElementById("renk-paleti");
+        const dikdörtgen = document.getElementById("dikdörtgen");
+        const daire = document.getElementById("daire");
+        const renkKodu= document.getElementById("renkKodu");
+         let  seciliSekil=null;
+         let seciliKutu = null;
+         dikdörtgen.addEventListener("click",function(){
+                seciliSekil = dikdörtgen;
+                $("#renk-paleti").fadeIn(500);
+
+            });
+            daire.addEventListener("click",function(){
+                seciliSekil =daire;
+             $("#renk-paleti").fadeIn(500);
+            });
+            function paletiOlustur(renkler){
+        renkler.forEach(function(renk){
+       let kutu = document.createElement("div");// yeni bir div oluştur ve adını kutu koy ve her renk için bir div oluşturduk
+        kutu.className = "renk";
+        kutu.style.backgroundColor= renk; //kutuya o an ki rengini verdiriyoruz
+        palet.appendChild(kutu);
+            kutu.addEventListener("click",function(){
+                if(seciliSekil != null){
+                    seciliSekil.setAttribute("fill", renk);
+                    renkKodu.value=renk;
+                    localStorage.setItem("seciliRenk", renk);
+                    $("#renk-paleti").fadeOut(500);
+                    
+                }
+                if(seciliKutu != null){
+                    seciliKutu.classList.remove("secili");
+                } 
+                kutu.classList.add("secili");
+                seciliKutu = kutu ; 
+       
+        });
+         });
+            }
+        };
+    
+    
+    
+    
+    
+
+
+
+    
+
+    </script>
+   
+</html>
